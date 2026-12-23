@@ -260,7 +260,6 @@
       <section class="card control" aria-labelledby="title">
         <div class="eyebrow">今晚文案</div>
         <h1 id="title">川魚堂發文小幫手</h1>
-        <div class="sub">12 席藥膳火鍋・秀朗橋站 2 號出口・17:00–01:00（週三休）</div>
         <div class="status" id="status" role="status" aria-live="polite">準備就緒</div>
 <div class="api-key-box">
   <label for="geminiApiKeyInput">Gemini API Key（自填）</label>
@@ -368,6 +367,8 @@ saveApiKeyBtn?.addEventListener("click", () => {
   } else {
     sessionStorage.removeItem(API_KEY_STORAGE_KEY);
   }
+  const status = document.getElementById("status");
+  if (status) status.textContent = "已儲存";
 });
 
 clearApiKeyBtn?.addEventListener("click", () => {
