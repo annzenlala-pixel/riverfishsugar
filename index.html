@@ -262,7 +262,13 @@
         <h1 id="title">川魚堂發文小幫手</h1>
         <div class="sub">12 席藥膳火鍋・秀朗橋站 2 號出口・17:00–01:00（週三休）</div>
         <div class="status" id="status" role="status" aria-live="polite">準備就緒</div>
-
+<div class="api-key-box">
+  <label for="geminiApiKeyInput">Gemini API Key（自填）</label>
+  <input id="geminiApiKeyInput" type="password" placeholder="貼上你的 AI Studio Key" autocomplete="off" />
+  <button type="button" id="saveApiKeyBtn">儲存</button>
+  <button type="button" id="clearApiKeyBtn">清除</button>
+  <small>共用裝置請勿儲存；僅供本次分頁使用。</small>
+</div>
         <div class="group" id="soupGroup">
           <div class="group-label">湯底狀態</div>
           <div class="row" id="soupChips">
@@ -346,7 +352,28 @@
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzyXFjwXJbYWh2UWHpOLOcIH5NSWEEMKTeodJKi4cPiJaRf7Qi9h5RJh5HS5I8Cs4hA1A/exec";
     const HOOK_KEY = "chuanyutang_recent_hooks_v1";
     let nonce = Date.now() % 100000;
+const apiKeyInput = document.getElementById("geminiApiKeyInput");
+const saveApiKeyBtn = document.getElementById("saveApiKeyBtn");
+const clearApiKeyBtn = document.getElementById("clearApiKeyBtn");
+const API_KEY_STORAGE_KEY = "cyt_gemini_api_key";
 
+if (apiKeyInput) {
+  apiKeyInput.value = sessionStorage.getItem(API_KEY_STORAGE_KEY) || "";
+}
+
+saveApiKeyBtn?.addEventListener("click", () => {
+  const key = (apiKeyInput?.value || "").trim();
+  if (key) {
+    sessionStorage.setItem(API_KEY_STORAGE_KEY, key);
+  } else {
+    sessionStorage.removeItem(API_KEY_STORAGE_KEY);
+  }
+});
+
+clearApiKeyBtn?.addEventListener("click", () => {
+  if (apiKeyInput) apiKeyInput.value = "";
+  sessionStorage.removeItem(API_KEY_STORAGE_KEY);
+});
     const pickChip = (id) => document.querySelector(`#${id} .chip.active`)?.dataset.v || "";
 
     document.querySelectorAll(".row").forEach((row) => {
@@ -380,9 +407,15 @@
       const genBtn = document.getElementById("genBtn");
       const regenBtn = document.getElementById("regenBtn");
       const status = document.getElementById("status");
+      const apiKey = (apiKeyInput?.value || "").trim();
+  if (!apiKey) {
+    status.textContent = "請先輸入自己的 Gemini API Key";
+    apiKeyInput?.focus();
+    return;
+  }
       genBtn.disabled = regenBtn.disabled = true;
-      status.textContent = "AI 生成中（避開近期開頭）...";
-
+      status.textContent = "AI 生成中（避開近期開頭）..."
+      
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
           method: "POST",
