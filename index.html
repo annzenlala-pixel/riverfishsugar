@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>川魚堂發文小幫手</title>
+  <style>
+    :root {
+      --broth: #FDF8F2;
+      --oat: #F5EBE0;
+      --oat-glass: rgba(255, 250, 244, 0.82);
+      --chili: #D94E34;
+      --chili-dark: #A8381F;
+      --kombu: #E8983E;
+      --matcha: #6B8E6E;
+      --ink: #2C221E;
+      --ink-2: #6E5D54;
+      --line: #E6D5C3;
+      --radius-lg: 24px;
+      --radius-md: 20px;
+      --shadow: 0 12px 26px -16px rgba(90, 50, 30, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--broth);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    button, input { font: inherit; }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    /* 頂部 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.04em; }
+    .tag-pill {
+      font-size: 0.78rem;
+      color: var(--ink-2);
+      background: var(--oat);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 12px;
+      white-space: nowrap;
+    }
+
+    /* 便當格 */
+    .bento { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 760px) {
+      .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .control { grid-column: span 2; }
+    }
+
+    .card {
+      background: var(--oat-glass);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--chili);
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    h1 { margin: 0 0 4px; font-size: clamp(1.4rem, 4vw, 1.75rem); line-height: 1.3; }
+    .sub { font-size: 0.85rem; color: var(--ink-2); }
+
+    .status {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--ink-2);
+      background: var(--broth);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 14px;
+      min-height: 1.9em;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    /* 選項群組：各自一欄，自填放在群組內 */
+    .group {
+      background: var(--broth);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .group-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button.chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+    button.chip:active { transform: translateY(1px); }
+    button.chip.active {
+      background: var(--chili);
+      color: #fff;
+      border-color: var(--chili);
+      box-shadow: 0 3px 0 var(--chili-dark);
+    }
+    /* 三組各自的強調色：湯底橘金、酒酒抹茶、氛圍暖棕 */
+    #soupGroup button.chip.active { background: var(--kombu); border-color: var(--kombu); box-shadow: 0 3px 0 #C9782A; }
+    #catGroup button.chip.active { background: var(--matcha); border-color: var(--matcha); box-shadow: 0 3px 0 #4F6E52; }
+
+    .custom {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      font-size: 0.93rem;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+    .custom::placeholder { color: #A89688; }
+    .custom:focus { border-color: var(--chili); box-shadow: 0 0 0 3px rgba(217, 78, 52, 0.15); }
+
+    .actions { display: flex; gap: 10px; margin-top: 16px; }
+    .primary {
+      flex: 1;
+      background: var(--chili);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--chili-dark);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .primary:hover { transform: translateY(-1px); }
+    .primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--chili-dark); }
+    .secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--kombu); outline-offset: 2px; }
+
+    /* 輸出卡片 */
+    .out-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .copy {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      font-family: inherit;
+      line-height: 1.7;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--broth);
+      border-radius: 14px;
+      padding: 12px 14px;
+      min-height: 3em;
+    }
+
+    /* 小插畫 */
+    .art {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 16px;
+      padding: 10px 14px;
+      background: var(--broth);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+    .art svg { flex: 0 0 auto; width: 84px; height: auto; }
+    .art p { margin: 0; font-size: 0.88rem; color: var(--ink-2); }
+
+    .steam path {
+      fill: none;
+      stroke: var(--kombu);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      opacity: 0.5;
+      animation: rise 3.2s ease-in-out infinite;
+    }
+    .steam path:nth-child(2) { animation-delay: 1s; }
+    .steam path:nth-child(3) { animation-delay: 2s; }
+    @keyframes rise {
+      0%   { opacity: 0; transform: translateY(5px); }
+      40%  { opacity: 0.6; }
+      100% { opacity: 0; transform: translateY(-8px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    @media (max-width: 420px) {
+      .wrap { padding: 16px 12px 48px; }
+      .card { padding: 16px; }
+      .actions { flex-direction: column; }
+      .secondary { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">川魚堂</div>
+      <div class="tag-pill">發文小幫手</div>
+    </header>
+
+    <main class="bento">
+      <section class="card control" aria-labelledby="title">
+        <div class="eyebrow">今晚文案</div>
+        <h1 id="title">川魚堂發文小幫手</h1>
+        <div class="sub">12 席藥膳火鍋・秀朗橋站 2 號出口・17:00–01:00（週三休）</div>
+        <div class="status" id="status" role="status" aria-live="polite">準備就緒</div>
+
+        <div class="group" id="soupGroup">
+          <div class="group-label">湯底狀態</div>
+          <div class="row" id="soupChips">
+            <button class="chip active" data-v="天香麻辣">天香麻辣（無牛油）</button>
+            <button class="chip" data-v="養生">養生</button>
+            <button class="chip" data-v="大漢">大漢</button>
+          </div>
+          <input class="custom" id="customSoup" placeholder="自填湯底補充（選填，例如：剩最後 3 鍋）" />
+        </div>
+
+        <div class="group" id="catGroup">
+          <div class="group-label">酒酒動態</div>
+          <div class="row" id="catChips">
+            <button class="chip active" data-v="在睡覺">酒酒在睡覺</button>
+            <button class="chip" data-v="討摸">酒酒討摸</button>
+            <button class="chip" data-v="巡店">酒酒巡店</button>
+          </div>
+          <input class="custom" id="customCat" placeholder="自填酒酒動態（選填，例如：窩在收銀台旁打呼）" />
+        </div>
+
+        <div class="group" id="moodGroup">
+          <div class="group-label">現場氛圍</div>
+          <div class="row" id="moodChips">
+            <button class="chip active" data-v="下雨天">下雨天</button>
+            <button class="chip" data-v="快完售">快完售</button>
+            <button class="chip" data-v="深夜微涼">深夜微涼</button>
+          </div>
+          <input class="custom" id="customMood" placeholder="自填現場氛圍（選填，例如：吧台剛補滿）" />
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="genBtn">一鍵產生今晚文案</button>
+          <button class="secondary" id="regenBtn">換個說法</button>
+        </div>
+
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 120 110">
+            <g class="steam">
+              <path d="M44 26 q-6 -9 0 -18 q6 -9 0 -18" />
+              <path d="M60 22 q-6 -9 0 -18 q6 -9 0 -18" />
+              <path d="M76 26 q-6 -9 0 -18 q6 -9 0 -18" />
+            </g>
+            <ellipse cx="60" cy="72" rx="46" ry="11" fill="#E6D5C3" />
+            <path d="M14 72 q0 30 46 30 q46 0 46 -30 z" fill="#D94E34" />
+            <ellipse cx="60" cy="72" rx="40" ry="7" fill="#E8983E" opacity="0.85" />
+            <path d="M48 74 q5 -5 10 0" stroke="#6B8E6E" stroke-width="3" fill="none" stroke-linecap="round" />
+            <circle cx="78" cy="76" r="3.5" fill="#FDF8F2" />
+          </svg>
+          <p>湯滾了，文案也要熱騰騰地端上桌。</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="ig-title">
+        <div class="out-head"><span id="ig-title">IG 貼文</span><button class="copy" data-target="ig">複製</button></div>
+        <pre id="ig"></pre>
+      </section>
+
+      <section class="card" aria-labelledby="carousel-title">
+        <div class="out-head"><span id="carousel-title">輪播圖腳本</span><button class="copy" data-target="carousel">複製</button></div>
+        <pre id="carousel"></pre>
+      </section>
+
+      <section class="card" aria-labelledby="reels-title">
+        <div class="out-head"><span id="reels-title">Reels 分鏡</span><button class="copy" data-target="reels">複製</button></div>
+        <pre id="reels"></pre>
+      </section>
+
+      <section class="card" aria-labelledby="fb-title">
+        <div class="out-head"><span id="fb-title">FB 貼文</span><button class="copy" data-target="fb">複製</button></div>
+        <pre id="fb"></pre>
+      </section>
+
+      <section class="card" aria-labelledby="tl-title">
+        <div class="out-head"><span id="tl-title">Threads & LINE</span><button class="copy" data-target="threads_line">複製</button></div>
+        <pre id="threads_line"></pre>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzU8fSvKfLvdC8KdiZfmy0_rxPoMRw3BwYyigmU05pGfwKIJXr_UY0k2moE65X3-1tngw/exec";
+    const HOOK_KEY = "chuanyutang_recent_hooks_v1";
+    let nonce = Date.now() % 100000;
+
+    const pickChip = (id) => document.querySelector(`#${id} .chip.active`)?.dataset.v || "";
+
+    document.querySelectorAll(".row").forEach((row) => {
+      row.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip");
+        if (!btn) return;
+        row.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    function getRecentHooks() {
+      try {
+        return JSON.parse(localStorage.getItem(HOOK_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHook(igText) {
+      const hook = (igText || "").split("\n")[0].trim().slice(0, 40);
+      if (!hook) return;
+      const next = [hook, ...getRecentHooks().filter((h) => h !== hook)].slice(0, 5);
+      try { localStorage.setItem(HOOK_KEY, JSON.stringify(next)); } catch {}
+    }
+
+    async function generate(bumpNonce) {
+      if (bumpNonce) nonce += 1;
+      else nonce = Math.floor(Math.random() * 100000) + 1;
+
+      const genBtn = document.getElementById("genBtn");
+      const regenBtn = document.getElementById("regenBtn");
+      const status = document.getElementById("status");
+      genBtn.disabled = regenBtn.disabled = true;
+      status.textContent = "AI 生成中（避開近期開頭）...";
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            soup: pickChip("soupChips"),
+            cat: pickChip("catChips"),
+            mood: pickChip("moodChips"),
+            customSoup: document.getElementById("customSoup").value.trim(),
+            customCat: document.getElementById("customCat").value.trim(),
+            customMood: document.getElementById("customMood").value.trim(),
+            nonce,
+            recentHooks: getRecentHooks()
+          })
+        });
+
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          throw new Error("回傳非 JSON，請檢查 GAS 部署存取權是否為「所有人」");
+        }
+
+        if (!res.ok || data.error) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        ["ig", "carousel", "reels", "fb", "threads_line"].forEach((k) => {
+          document.getElementById(k).textContent = data[k] || "";
+        });
+        saveHook(data.ig);
+        status.textContent = `完成｜角度：${data.angle || "隨機"}｜nonce #${nonce}`;
+      } catch (err) {
+        status.textContent = `生成失敗：${err.message}`;
+      } finally {
+        genBtn.disabled = regenBtn.disabled = false;
+      }
+    }
+
+    document.getElementById("genBtn").addEventListener("click", () => generate(false));
+    document.getElementById("regenBtn").addEventListener("click", () => generate(true));
+
+    document.querySelectorAll(".copy").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = document.getElementById(btn.dataset.target).textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "已複製";
+        } catch {
+          btn.textContent = "複製失敗";
+        }
+        setTimeout(() => (btn.textContent = "複製"), 1200);
+      });
+    });
+  </script>
+</body>
+</html>
